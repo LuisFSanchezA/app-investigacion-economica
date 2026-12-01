@@ -9,6 +9,7 @@ Consume los insumos de las otras secciones:
 import pandas as pd
 import streamlit as st
 
+from app.seccion_diagnostico import _insumos_disponibles 
 from src.ai.proveedor import hay_proveedor_disponible
 from src.ai import (
     generar_justificacion_cached,
@@ -34,81 +35,6 @@ def _init_session_state():
             st.session_state[k] = ""
 
 
-def _insumos_disponibles() -> dict:
-    """Devuelve un dict con el estado de los insumos."""
-    pregunta = st.session_state.get("pregunta_final", "")
-    objetivos = st.session_state.get("objetivos_sugeridos", "")
-    corpus = st.session_state.get("lit_corpus", [])
-    df_fuente = st.session_state.get("df_fuente")
-    meta_fuente = st.session_state.get("meta_fuente")
-
-    datos_str = ""
-    if meta_fuente is not None:
-        datos_str = f"{meta_fuente.fuente}: {meta_fuente.indicador}"
-
-    return {
-        "pregunta": pregunta,
-        "objetivos": objetivos,
-        "n_corpus": len(corpus),
-        "datos": datos_str,
-        "tiene_pregunta": bool(pregunta),
-        "tiene_objetivos": bool(objetivos),
-        "tiene_corpus": len(corpus) > 0,
-        "tiene_datos": df_fuente is not None,
-    }
-
-
-# ---------------------------------------------------------------------------
-# Diagnóstico
-# ---------------------------------------------------------------------------
-
-def _render_diagnostico(insumos: dict):
-    """Muestra un checklist del estado de los insumos."""
-    st.subheader("📋 Diagnóstico de insumos")
-    st.caption(
-        "Revisa qué tienes ya. Los insumos faltantes no bloquean el trabajo, "
-        "pero mejoran la calidad de las sugerencias de IA."
-    )
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        st.metric(
-            "Pregunta",
-            "✅" if insumos["tiene_pregunta"] else "⚠️",
-            delta="Lista" if insumos["tiene_pregunta"] else "Falta",
-            delta_color="normal" if insumos["tiene_pregunta"] else "inverse",
-        )
-
-    with col2:
-        st.metric(
-            "Objetivos",
-            "✅" if insumos["tiene_objetivos"] else "⚠️",
-            delta="Listos" if insumos["tiene_objetivos"] else "Faltan",
-            delta_color="normal" if insumos["tiene_objetivos"] else "inverse",
-        )
-
-    with col3:
-        st.metric(
-            "Corpus",
-            f"{insumos['n_corpus']}" if insumos["tiene_corpus"] else "⚠️",
-            delta="Listo" if insumos["tiene_corpus"] else "Falta",
-            delta_color="normal" if insumos["tiene_corpus"] else "inverse",
-        )
-
-    with col4:
-        st.metric(
-            "Datos",
-            "✅" if insumos["tiene_datos"] else "⚠️",
-            delta="Listos" if insumos["tiene_datos"] else "Faltan",
-            delta_color="normal" if insumos["tiene_datos"] else "inverse",
-        )
-
-    if not insumos["tiene_pregunta"]:
-        st.info(
-            "💡 **Sugerencia:** define tu pregunta de investigación antes de "
-            "delimitar el tema. Es el insumo más importante."
-        ) 
 
 # ---------------------------------------------------------------------------
 # Delimitación
@@ -346,14 +272,31 @@ def render():
         "y obtén un resumen ejecutivo."
     )
 
+    # Mini-caption de insumos faltantes (sin lógica de diagnóstico completa)
+    _pregunta = st.session_state.get("pregunta_final", "")
+    _corpus = st.session_state.get("lit_corpus", [])
+    _df = st.session_state.get("df_fuente")
+
+    faltantes = []
+    if not _pregunta:
+        faltantes.append("pregunta")
+    if not _corpus:
+        faltantes.append("corpus")
+    if _df is None:
+        faltantes.append("datos")
+
+    if faltantes:
+        st.info(
+            f"💡 Aún te faltan: {', '.join(faltantes)}. "
+            f"Ve a **Protocolo**, **Literatura** o **Fuentes de datos** para "
+            f"completarlos. Puedes seguir trabajando en el tema igual."
+        )
+
     insumos = _insumos_disponibles()
 
-    tab_diag, tab_delim, tab_enun, tab_just, tab_resumen = st.tabs(
-        ["📋 Diagnóstico", "🎯 Delimitación", "📝 Enunciado", "💡 Justificación", "📄 Resumen"]
+    tab_delim, tab_enun, tab_just, tab_resumen = st.tabs(
+        ["🎯 Delimitación", "📝 Enunciado", "💡 Justificación", "📄 Resumen"]
     )
-
-    with tab_diag:
-        _render_diagnostico(insumos)
 
     with tab_delim:
         _render_delimitacion()
