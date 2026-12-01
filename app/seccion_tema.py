@@ -73,39 +73,42 @@ def _render_diagnostico(insumos: dict):
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        if insumos["tiene_pregunta"]:
-            st.success("✅ Pregunta")
-        else:
-            st.warning("⚠️ Pregunta")
-            st.caption("Ve a **Pregunta** para definirla.")
+        st.metric(
+            "Pregunta",
+            "✅" if insumos["tiene_pregunta"] else "⚠️",
+            delta="Lista" if insumos["tiene_pregunta"] else "Falta",
+            delta_color="normal" if insumos["tiene_pregunta"] else "inverse",
+        )
 
     with col2:
-        if insumos["tiene_objetivos"]:
-            st.success("✅ Objetivos")
-        else:
-            st.warning("⚠️ Objetivos")
-            st.caption("Ve a **Pregunta** para generarlos.")
+        st.metric(
+            "Objetivos",
+            "✅" if insumos["tiene_objetivos"] else "⚠️",
+            delta="Listos" if insumos["tiene_objetivos"] else "Faltan",
+            delta_color="normal" if insumos["tiene_objetivos"] else "inverse",
+        )
 
     with col3:
-        if insumos["tiene_corpus"]:
-            st.success(f"✅ Corpus ({insumos['n_corpus']})")
-        else:
-            st.warning("⚠️ Corpus")
-            st.caption("Ve a **Literatura** para construirlo.")
+        st.metric(
+            "Corpus",
+            f"{insumos['n_corpus']}" if insumos["tiene_corpus"] else "⚠️",
+            delta="Listo" if insumos["tiene_corpus"] else "Falta",
+            delta_color="normal" if insumos["tiene_corpus"] else "inverse",
+        )
 
     with col4:
-        if insumos["tiene_datos"]:
-            st.success("✅ Datos")
-        else:
-            st.warning("⚠️ Datos")
-            st.caption("Ve a **Fuentes de datos** para consultarlos.")
+        st.metric(
+            "Datos",
+            "✅" if insumos["tiene_datos"] else "⚠️",
+            delta="Listos" if insumos["tiene_datos"] else "Faltan",
+            delta_color="normal" if insumos["tiene_datos"] else "inverse",
+        )
 
     if not insumos["tiene_pregunta"]:
         st.info(
             "💡 **Sugerencia:** define tu pregunta de investigación antes de "
             "delimitar el tema. Es el insumo más importante."
-        )
-
+        ) 
 
 # ---------------------------------------------------------------------------
 # Delimitación
@@ -119,55 +122,55 @@ def _render_delimitacion():
         "un enunciado específico y una justificación sólida."
     )
 
-    col1, col2 = st.columns(2)
+    with st.container(border=True):
+        col1, col2 = st.columns(2)
 
-    with col1:
-        st.session_state["tema_fenomeno"] = st.text_input(
-            "Fenómeno de estudio:",
-            value=st.session_state["tema_fenomeno"],
-            placeholder="Ej: informalidad laboral",
-            key="tema_fenomeno_input",
-        )
-        st.session_state["tema_poblacion"] = st.text_input(
-            "Población:",
-            value=st.session_state["tema_poblacion"],
-            placeholder="Ej: jóvenes de 15-29 años",
-            key="tema_poblacion_input",
-        )
-        st.session_state["tema_periodo"] = st.text_input(
-            "Periodo:",
-            value=st.session_state["tema_periodo"],
-            placeholder="Ej: 2010-2024",
-            key="tema_periodo_input",
-        )
+        with col1:
+            st.session_state["tema_fenomeno"] = st.text_input(
+                "Fenómeno de estudio:",
+                value=st.session_state["tema_fenomeno"],
+                placeholder="Ej: informalidad laboral",
+                key="tema_fenomeno_input",
+            )
+            st.session_state["tema_poblacion"] = st.text_input(
+                "Población:",
+                value=st.session_state["tema_poblacion"],
+                placeholder="Ej: jóvenes de 15-29 años",
+                key="tema_poblacion_input",
+            )
+            st.session_state["tema_periodo"] = st.text_input(
+                "Periodo:",
+                value=st.session_state["tema_periodo"],
+                placeholder="Ej: 2010-2024",
+                key="tema_periodo_input",
+            )
 
-    with col2:
-        st.session_state["tema_espacio"] = st.text_input(
-            "Espacio geográfico:",
-            value=st.session_state["tema_espacio"],
-            placeholder="Ej: México (nacional)",
-            key="tema_espacio_input",
-        )
-        st.session_state["tema_variables"] = st.text_input(
-            "Variables principales:",
-            value=st.session_state["tema_variables"],
-            placeholder="Ej: salario, informalidad, edad",
-            key="tema_variables_input",
-        )
+        with col2:
+            st.session_state["tema_espacio"] = st.text_input(
+                "Espacio geográfico:",
+                value=st.session_state["tema_espacio"],
+                placeholder="Ej: México (nacional)",
+                key="tema_espacio_input",
+            )
+            st.session_state["tema_variables"] = st.text_input(
+                "Variables principales:",
+                value=st.session_state["tema_variables"],
+                placeholder="Ej: salario, informalidad, edad",
+                key="tema_variables_input",
+            )
 
-    # Ejemplos rápidos
     with st.expander("📖 ¿Qué es cada campo?"):
         st.markdown(
             """
             - **Fenómeno**: el problema o proceso que estudias (informalidad,
-            desempleo, migración, etc.).
+              desempleo, migración, etc.).
             - **Población**: a quién estudias (jóvenes, mujeres, trabajadores
-            rurales, etc.).
+              rurales, etc.).
             - **Periodo**: el rango temporal de tu análisis.
             - **Espacio**: el ámbito geográfico (país, estado, región).
             - **Variables**: las dimensiones que analizas.
             """
-        )
+        ) 
 
 
 # ---------------------------------------------------------------------------
@@ -338,7 +341,7 @@ def render():
     _init_session_state()
 
     st.header("🎯 Tema")
-    st.markdown(
+    st.caption(
         "Delimita tu tema, genera un enunciado con IA, justifica tu proyecto "
         "y obtén un resumen ejecutivo."
     )

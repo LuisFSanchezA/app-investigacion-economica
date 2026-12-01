@@ -1,0 +1,13 @@
+[theme]
+base = "dark"
+primaryColor = "#D4AF37"           # Oro UNAM (acento)
+backgroundColor = "#0E1A2B"        # Azul muy oscuro (fondo)
+secondaryBackgroundColor = "#152238"  # Azul oscuro (sidebar, cards)
+textColor = "#F0F0F0"              # Blanco roto (texto)
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false 

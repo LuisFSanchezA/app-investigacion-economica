@@ -53,45 +53,79 @@ for _k, _v in _DEFAULTS.items():
 
 
 # ============================================================
-# ENCABEZADO
+# SIDEBAR
+# ============================================================
+
+_SECCIONES = {
+    "❓ Pregunta": "pregunta",
+    "📚 Literatura": "literatura",
+    "🌐 Fuentes de datos": "fuentes",
+    "📈 Datos": "datos",
+    "🎯 Tema": "tema",
+}
+
+with st.sidebar:
+    st.markdown("## 📊 Investigación Económica")
+    st.caption("Economía · UNAM")
+    st.divider()
+
+    seccion_label = st.radio(
+        "Navegación:",
+        options=list(_SECCIONES.keys()),
+        label_visibility="collapsed",
+    )
+    seccion = _SECCIONES[seccion_label]
+
+    st.divider()
+    st.markdown("**Estado de insumos:**")
+
+    _pregunta = st.session_state.get("pregunta_final", "")
+    _objetivos = st.session_state.get("objetivos_sugeridos", "")
+    _corpus = st.session_state.get("lit_corpus", [])
+    _df = st.session_state.get("df_fuente")
+
+    if _pregunta:
+        st.success("✅ Pregunta")
+    else:
+        st.warning("⚠️ Pregunta")
+
+    if _objetivos:
+        st.success("✅ Objetivos")
+    else:
+        st.warning("⚠️ Objetivos")
+
+    if _corpus:
+        st.success(f"✅ Corpus ({len(_corpus)})")
+    else:
+        st.warning("⚠️ Corpus")
+
+    if _df is not None:
+        st.success("✅ Datos")
+    else:
+        st.warning("⚠️ Datos")
+
+    st.divider()
+    st.caption("v0.2-beta")
+
+
+# ============================================================
+# ENCABEZADO (main)
 # ============================================================
 
 st.title("📊 Plataforma de Investigación Económica")
-
 st.markdown(
-    """
-    Herramientas para organizar y explorar el proceso de investigación económica:
-    desde la pregunta inicial hasta el análisis de datos y la construcción del
-    diseño de investigación.
-    """
+    "Herramientas para organizar y explorar el proceso de investigación "
+    "económica: desde la pregunta inicial hasta el análisis de datos y la "
+    "construcción del tema."
 )
-
 st.divider()
-
-
-# ============================================================
-# MENÚ LATERAL
-# ============================================================
-
-st.sidebar.title("Menú de opciones:")
-
-seccion = st.sidebar.radio(
-    "Selecciona una sección:",
-    (
-        "Pregunta",
-        "Literatura",
-        "Fuentes de datos",
-        "Datos",
-        "Tema",
-    ),
-)
 
 
 # ============================================================
 # SECCIÓN: PREGUNTA DE INVESTIGACIÓN
 # ============================================================
 
-if seccion == "Pregunta":
+if seccion == "pregunta":
 
     st.header("❓ Pregunta de investigación")
 
@@ -116,7 +150,7 @@ if seccion == "Pregunta":
             st.warning("Primero escribe un tema.")
 
         else:
-            with st.spinner("Generando sugerencias (puede tomar 10-20 segundos)..."):
+            with st.spinner("Generando sugerencias..."):
                 try:
                     from src.ai import sugerir_preguntas
 
@@ -195,7 +229,7 @@ if seccion == "Pregunta":
             st.warning("Necesitas tema y pregunta para generar el protocolo.")
 
         else:
-            with st.spinner("Generando protocolo (puede tomar 20-40 segundos)..."):
+            with st.spinner("Generando protocolo..."):
                 try:
                     from src.ai import generar_protocolo
 
@@ -231,7 +265,7 @@ if seccion == "Pregunta":
 # SECCIÓN: LITERATURA
 # ============================================================
 
-elif seccion == "Literatura":
+elif seccion == "literatura":
 
     render_literatura()
 
@@ -240,7 +274,7 @@ elif seccion == "Literatura":
 # SECCIÓN: FUENTES DE DATOS
 # ============================================================
 
-elif seccion == "Fuentes de datos":
+elif seccion == "fuentes":
 
     st.header("🌐 Fuentes de datos")
 
@@ -503,7 +537,7 @@ elif seccion == "Fuentes de datos":
 # SECCIÓN: DATOS
 # ============================================================
 
-elif seccion == "Datos":
+elif seccion == "datos":
 
     st.header("📈 Datos")
 
@@ -645,7 +679,7 @@ elif seccion == "Datos":
 # SECCIÓN: TEMA
 # ============================================================
 
-elif seccion == "Tema":
+elif seccion == "tema":
     render_tema()
 
 
@@ -654,4 +688,4 @@ elif seccion == "Tema":
 # ============================================================
 
 st.divider()
-st.caption("Versión 0.2-beta") 
+st.caption("Versión 0.2-beta · UNAM") 
