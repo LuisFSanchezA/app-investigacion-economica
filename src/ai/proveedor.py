@@ -99,3 +99,14 @@ def generar_con_fallback(
     raise ErrorProveedorIA(
         f"Todos los proveedores fallaron. Último error: {ultimo_error}"
     )
+
+def hay_proveedor_disponible() -> bool:
+    """True si al menos un proveedor tiene credenciales configuradas.
+
+    Útil para que la UI oculte los botones de IA cuando no hay proveedor,
+    en vez de mostrarlos y que fallen con ErrorProveedorIA.
+    """
+    try:
+        return len(construir_cadena()) > 0
+    except Exception:
+        return False 

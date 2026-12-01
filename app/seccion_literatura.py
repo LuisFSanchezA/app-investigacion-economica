@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 import plotly.express as px
 
+from src.ai.proveedor import hay_proveedor_disponible
 from src.bibliometria import graficas, graficas_redes, metricas, redes
 from src.bibliometria import metricas, graficas
 from src.fuentes.tesis import Tesis
@@ -112,25 +113,31 @@ def _render_buscar():
     )
 
     # --- Botón IA ---
-    col_ia, col_limpiar = st.columns([1, 3])
-    with col_ia:
-        if st.button("🤖 Sugerir keywords con IA", key="lit_btn_ia"):
-            if not tema.strip():
-                st.warning("Primero escribe un tema.")
-            else:
-                with st.spinner("Generando keywords... puede tomar 30-60s en hora pico."):
-                    try:
-                        resultado = sugerir_keywords_cached(
-                            tema=tema.strip(),
-                            pregunta=pregunta_activa,
-                        )
-                        st.session_state["lit_keywords_ia"] = resultado
-                        st.session_state["lit_error"] = None
-                    except (ValueError, ConnectionError) as e:
-                        st.session_state["lit_error"] = str(e)
-    with col_limpiar:
-        if st.button("🗑️ Limpiar keywords IA", key="lit_btn_limpiar_ia"):
-            st.session_state["lit_keywords_ia"] = ""
+    if hay_proveedor_disponible():
+        col_ia, col_limpiar = st.columns([1, 3])
+        with col_ia:
+            if st.button("🤖 Sugerir keywords con IA", key="lit_btn_ia"):
+                if not tema.strip():
+                    st.warning("Primero escribe un tema.")
+                else:
+                    with st.spinner("Generando keywords..."):
+                        try:
+                            resultado = sugerir_keywords_cached(
+                                tema=tema.strip(),
+                                pregunta=pregunta_activa,
+                            )
+                            st.session_state["lit_keywords_ia"] = resultado
+                            st.session_state["lit_error"] = None
+                        except (ValueError, ConnectionError) as e:
+                            st.session_state["lit_error"] = str(e)
+        with col_limpiar:
+            if st.button("🗑️ Limpiar keywords IA", key="lit_btn_limpiar_ia"):
+                st.session_state["lit_keywords_ia"] = ""
+    else:
+        st.caption(
+            "🤖 La IA no está disponible en este momento "
+            "(sin proveedor configurado). Escribe las keywords manualmente abajo."
+        )
 
     if st.session_state.get("lit_error"):
         st.error(f"⚠️ {st.session_state['lit_error']}")
@@ -635,19 +642,25 @@ def _render_evaluar():
         key="lit_eval_tipo",
     )
 
-    if st.button("🤖 Ejecutar análisis", key="lit_btn_ejecutar_ia", type="primary"):
-        with st.spinner("Analizando corpus... puede tomar 30-60s en hora pico."):
-            try:
-                if analisis == "Síntesis del estado del arte":
-                    resultado = sintetizar_corpus(pregunta, df)
-                elif analisis == "Detección de vacíos":
-                    resultado = detectar_vacios(pregunta, df)
-                else:
-                    resultado = clasificar_papers(pregunta, df)
-                st.session_state["lit_eval_resultado"] = resultado
-                st.session_state["lit_eval_error"] = None
-            except (ValueError, ConnectionError) as e:
-                st.session_state["lit_eval_error"] = str(e)
+    if hay_proveedor_disponible():
+        if st.button("🤖 Ejecutar análisis", key="lit_btn_ejecutar_ia", type="primary"):
+            with st.spinner("Analizando corpus..."):
+                try:
+                    if analisis == "Síntesis del estado del arte":
+                        resultado = sintetizar_corpus(pregunta, df)
+                    elif analisis == "Detección de vacíos":
+                        resultado = detectar_vacios(pregunta, df)
+                    else:
+                        resultado = clasificar_papers(pregunta, df)
+                    st.session_state["lit_eval_resultado"] = resultado
+                    st.session_state["lit_eval_error"] = None
+                except (ValueError, ConnectionError) as e:
+                    st.session_state["lit_eval_error"] = str(e)
+    else:
+        st.caption(
+            "🤖 La IA no está disponible en este momento "
+            "(sin proveedor configurado)."
+        )
 
     if st.session_state.get("lit_eval_error"):
         st.error(f"⚠️ {st.session_state['lit_eval_error']}")
@@ -867,4 +880,4 @@ def render():
     with tab_queries:
         _render_queries()
     with tab_corpus:
-        _render_corpus()
+        _render_corpus() 

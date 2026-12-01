@@ -134,4 +134,27 @@ class TestGenerarConFallback:
                 "prompt", max_reintentos_por_proveedor=2
             )
         assert resultado == "ok al segundo intento"
-        assert p.llamadas == 2 
+        assert p.llamadas == 2
+
+# ---------------------------------------------------------------------------
+# hay_proveedor_disponible
+# ---------------------------------------------------------------------------
+
+class TestHayProveedorDisponible:
+    @patch("src.ai.proveedor.construir_cadena")
+    def test_true_si_hay_proveedor(self, mock_construir):
+        mock_construir.return_value = [MagicMock()]
+        from src.ai.proveedor import hay_proveedor_disponible
+        assert hay_proveedor_disponible() is True
+
+    @patch("src.ai.proveedor.construir_cadena")
+    def test_false_si_no_hay_proveedor(self, mock_construir):
+        mock_construir.return_value = []
+        from src.ai.proveedor import hay_proveedor_disponible
+        assert hay_proveedor_disponible() is False
+
+    @patch("src.ai.proveedor.construir_cadena")
+    def test_false_si_construir_cadena_falla(self, mock_construir):
+        mock_construir.side_effect = Exception("boom")
+        from src.ai.proveedor import hay_proveedor_disponible
+        assert hay_proveedor_disponible() is False  

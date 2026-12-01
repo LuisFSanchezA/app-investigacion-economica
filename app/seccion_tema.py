@@ -9,6 +9,7 @@ Consume los insumos de las otras secciones:
 import pandas as pd
 import streamlit as st
 
+from src.ai.proveedor import hay_proveedor_disponible
 from src.ai import (
     generar_justificacion_cached,
     generar_resumen_ejecutivo_cached,
@@ -159,9 +160,9 @@ def _render_delimitacion():
         st.markdown(
             """
             - **Fenómeno**: el problema o proceso que estudias (informalidad,
-              desempleo, migración, etc.).
+            desempleo, migración, etc.).
             - **Población**: a quién estudias (jóvenes, mujeres, trabajadores
-              rurales, etc.).
+            rurales, etc.).
             - **Periodo**: el rango temporal de tu análisis.
             - **Espacio**: el ámbito geográfico (país, estado, región).
             - **Variables**: las dimensiones que analizas.
@@ -181,29 +182,35 @@ def _render_enunciado(insumos: dict):
         "Es lo primero que un lector verá de tu proyecto."
     )
 
-    if st.button("🤖 Sugerir enunciado con IA", key="btn_sugerir_enunciado"):
-        if not insumos["tiene_pregunta"]:
-            st.warning(
-                "Necesitas una pregunta de investigación. Ve a **Pregunta**."
-            )
-        else:
-            with st.spinner("Generando enunciado... puede tomar 30-60s."):
-                try:
-                    resultado = sugerir_enunciado_cached(
-                        pregunta=insumos["pregunta"],
-                        objetivos=insumos["objetivos"],
-                        n_corpus=insumos["n_corpus"],
-                        datos=insumos["datos"],
-                        fenomeno=st.session_state["tema_fenomeno"],
-                        poblacion=st.session_state["tema_poblacion"],
-                        periodo=st.session_state["tema_periodo"],
-                        espacio=st.session_state["tema_espacio"],
-                        variables=st.session_state["tema_variables"],
-                    )
-                    st.session_state["tema_enunciado"] = resultado
-                    st.session_state["tema_error"] = ""
-                except (ValueError, ConnectionError) as e:
-                    st.session_state["tema_error"] = str(e)
+    if hay_proveedor_disponible():
+        if st.button("🤖 Sugerir enunciado con IA", key="btn_sugerir_enunciado"):
+            if not insumos["tiene_pregunta"]:
+                st.warning(
+                    "Necesitas una pregunta de investigación. Ve a **Pregunta**."
+                )
+            else:
+                with st.spinner("Generando enunciado..."):
+                    try:
+                        resultado = sugerir_enunciado_cached(
+                            pregunta=insumos["pregunta"],
+                            objetivos=insumos["objetivos"],
+                            n_corpus=insumos["n_corpus"],
+                            datos=insumos["datos"],
+                            fenomeno=st.session_state["tema_fenomeno"],
+                            poblacion=st.session_state["tema_poblacion"],
+                            periodo=st.session_state["tema_periodo"],
+                            espacio=st.session_state["tema_espacio"],
+                            variables=st.session_state["tema_variables"],
+                        )
+                        st.session_state["tema_enunciado"] = resultado
+                        st.session_state["tema_error"] = ""
+                    except (ValueError, ConnectionError) as e:
+                        st.session_state["tema_error"] = str(e)
+    else:
+        st.caption(
+            "🤖 La IA no está disponible en este momento "
+            "(sin proveedor configurado). Escribe tu enunciado manualmente abajo."
+        )
 
     if st.session_state.get("tema_error"):
         st.error(f"⚠️ {st.session_state['tema_error']}")
@@ -232,29 +239,35 @@ def _render_justificacion(insumos: dict):
         "pertinencia, viabilidad y originalidad."
     )
 
-    if st.button("🤖 Generar justificación con IA", key="btn_generar_justificacion"):
-        if not insumos["tiene_pregunta"]:
-            st.warning(
-                "Necesitas una pregunta de investigación. Ve a **Pregunta**."
-            )
-        else:
-            with st.spinner("Generando justificación... puede tomar 30-60s."):
-                try:
-                    resultado = generar_justificacion_cached(
-                        pregunta=insumos["pregunta"],
-                        objetivos=insumos["objetivos"],
-                        n_corpus=insumos["n_corpus"],
-                        datos=insumos["datos"],
-                        fenomeno=st.session_state["tema_fenomeno"],
-                        poblacion=st.session_state["tema_poblacion"],
-                        periodo=st.session_state["tema_periodo"],
-                        espacio=st.session_state["tema_espacio"],
-                        variables=st.session_state["tema_variables"],
-                    )
-                    st.session_state["tema_justificacion"] = resultado
-                    st.session_state["tema_error"] = ""
-                except (ValueError, ConnectionError) as e:
-                    st.session_state["tema_error"] = str(e)
+    if hay_proveedor_disponible():
+        if st.button("🤖 Generar justificación con IA", key="btn_generar_justificacion"):
+            if not insumos["tiene_pregunta"]:
+                st.warning(
+                    "Necesitas una pregunta de investigación. Ve a **Pregunta**."
+                )
+            else:
+                with st.spinner("Generando justificación..."):
+                    try:
+                        resultado = generar_justificacion_cached(
+                            pregunta=insumos["pregunta"],
+                            objetivos=insumos["objetivos"],
+                            n_corpus=insumos["n_corpus"],
+                            datos=insumos["datos"],
+                            fenomeno=st.session_state["tema_fenomeno"],
+                            poblacion=st.session_state["tema_poblacion"],
+                            periodo=st.session_state["tema_periodo"],
+                            espacio=st.session_state["tema_espacio"],
+                            variables=st.session_state["tema_variables"],
+                        )
+                        st.session_state["tema_justificacion"] = resultado
+                        st.session_state["tema_error"] = ""
+                    except (ValueError, ConnectionError) as e:
+                        st.session_state["tema_error"] = str(e)
+    else:
+        st.caption(
+            "🤖 La IA no está disponible en este momento "
+            "(sin proveedor configurado). Puedes redactar tu justificación manualmente."
+        )
 
     if st.session_state["tema_justificacion"]:
         st.markdown(st.session_state["tema_justificacion"])
@@ -272,30 +285,36 @@ def _render_resumen(insumos: dict):
         "Ideal para presentaciones o para revisar la coherencia."
     )
 
-    if st.button("🤖 Generar resumen ejecutivo con IA", key="btn_generar_resumen"):
-        if not insumos["tiene_pregunta"]:
-            st.warning("Necesitas una pregunta. Ve a **Pregunta**.")
-        elif not st.session_state["tema_enunciado"]:
-            st.warning("Necesitas un enunciado del tema. Genera uno primero.")
-        else:
-            with st.spinner("Generando resumen... puede tomar 30-60s."):
-                try:
-                    resultado = generar_resumen_ejecutivo_cached(
-                        pregunta=insumos["pregunta"],
-                        enunciado=st.session_state["tema_enunciado"],
-                        objetivos=insumos["objetivos"],
-                        n_corpus=insumos["n_corpus"],
-                        datos=insumos["datos"],
-                        fenomeno=st.session_state["tema_fenomeno"],
-                        poblacion=st.session_state["tema_poblacion"],
-                        periodo=st.session_state["tema_periodo"],
-                        espacio=st.session_state["tema_espacio"],
-                        variables=st.session_state["tema_variables"],
-                    )
-                    st.session_state["tema_resumen"] = resultado
-                    st.session_state["tema_error"] = ""
-                except (ValueError, ConnectionError) as e:
-                    st.session_state["tema_error"] = str(e)
+    if hay_proveedor_disponible():
+        if st.button("🤖 Generar resumen ejecutivo con IA", key="btn_generar_resumen"):
+            if not insumos["tiene_pregunta"]:
+                st.warning("Necesitas una pregunta. Ve a **Pregunta**.")
+            elif not st.session_state["tema_enunciado"]:
+                st.warning("Necesitas un enunciado del tema. Genera uno primero.")
+            else:
+                with st.spinner("Generando resumen..."):
+                    try:
+                        resultado = generar_resumen_ejecutivo_cached(
+                            pregunta=insumos["pregunta"],
+                            enunciado=st.session_state["tema_enunciado"],
+                            objetivos=insumos["objetivos"],
+                            n_corpus=insumos["n_corpus"],
+                            datos=insumos["datos"],
+                            fenomeno=st.session_state["tema_fenomeno"],
+                            poblacion=st.session_state["tema_poblacion"],
+                            periodo=st.session_state["tema_periodo"],
+                            espacio=st.session_state["tema_espacio"],
+                            variables=st.session_state["tema_variables"],
+                        )
+                        st.session_state["tema_resumen"] = resultado
+                        st.session_state["tema_error"] = ""
+                    except (ValueError, ConnectionError) as e:
+                        st.session_state["tema_error"] = str(e)
+    else:
+        st.caption(
+            "🤖 La IA no está disponible en este momento "
+            "(sin proveedor configurado). Puedes redactar tu resumen manualmente."
+        )
 
     if st.session_state["tema_resumen"]:
         st.markdown(st.session_state["tema_resumen"])
