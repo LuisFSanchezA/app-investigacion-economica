@@ -9,6 +9,8 @@ Consume los insumos de las otras secciones:
 import pandas as pd
 import streamlit as st
 
+
+from app.seccion_diagnostico import _insumos_disponibles
 from app.seccion_diagnostico import _insumos_disponibles 
 from src.ai.proveedor import hay_proveedor_disponible
 from src.ai import (
@@ -272,7 +274,7 @@ def render():
         "y obtén un resumen ejecutivo."
     )
 
-    # Mini-caption de insumos faltantes (sin lógica de diagnóstico completa)
+    # Mini-caption de insumos faltantes
     _pregunta = st.session_state.get("pregunta_final", "")
     _corpus = st.session_state.get("lit_corpus", [])
     _df = st.session_state.get("df_fuente")
